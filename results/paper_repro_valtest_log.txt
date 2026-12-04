@@ -1,0 +1,27 @@
+seed 0: 28 epochs, val RMSE 1.43 %, 68 s
+seed 1: 17 epochs, val RMSE 1.58 %, 41 s
+seed 2: 49 epochs, val RMSE 1.13 %, 114 s
+seed 3: 38 epochs, val RMSE 1.23 %, 88 s
+seed 4: 21 epochs, val RMSE 1.48 %, 47 s
+{
+ "single_rmse": [
+  1.6512939929962158,
+  1.5499614477157593,
+  1.2431395053863525,
+  1.4854761362075806,
+  1.5386215448379517
+ ],
+ "single_mae": [
+  1.0454258918762207,
+  1.1585123538970947,
+  0.843567967414856,
+  1.0269266366958618,
+  1.0463316440582275
+ ],
+ "ensemble_rmse": 1.1917719841003418,
+ "ensemble_mae": 0.8169854283332825
+}
+n10degC ensemble RMSE 1.10 %, single [1.43, 1.58, 1.13, 1.23, 1.48]
+0degC ensemble RMSE 1.12 %, single [1.41, 1.23, 1.38, 1.32, 1.57]
+10degC ensemble RMSE 1.47 %, single [2.2, 1.68, 1.38, 1.85, 1.82]
+25degC ensemble RMSE 1.03 %, single [1.41, 1.65, 1.06, 1.43, 1.25]
