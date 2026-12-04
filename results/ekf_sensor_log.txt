@@ -1,0 +1,6 @@
+n20degC {'R0': np.float64(0.09355), 'R1': np.float64(0.09665), 'tau': np.float64(38.89157), 'fit_voltage_rmse_V': 0.08557, 'r_v': 0.001, 'val_rmse': 0.01398}
+n10degC {'R0': np.float64(0.05656), 'R1': np.float64(0.07587), 'tau': np.float64(59.14866), 'fit_voltage_rmse_V': 0.06211, 'r_v': 0.001, 'val_rmse': 0.00627}
+0degC {'R0': np.float64(0.03843), 'R1': np.float64(0.05046), 'tau': np.float64(53.44869), 'fit_voltage_rmse_V': 0.0316, 'r_v': 0.01, 'val_rmse': 0.00278}
+10degC {'R0': np.float64(0.02793), 'R1': np.float64(0.03677), 'tau': np.float64(45.45252), 'fit_voltage_rmse_V': 0.01712, 'r_v': 0.0001, 'val_rmse': 0.00492}
+25degC {'R0': np.float64(0.01942), 'R1': np.float64(0.01954), 'tau': np.float64(26.50374), 'fit_voltage_rmse_V': 0.01277, 'r_v': 0.001, 'val_rmse': 0.00241}
+40degC {'R0': np.float64(0.01703), 'R1': np.float64(0.01421), 'tau': np.float64(21.47032), 'fit_voltage_rmse_V': 0.0101, 'r_v': 0.0001, 'val_rmse': 0.00279}

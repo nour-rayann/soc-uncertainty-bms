@@ -1,0 +1,10 @@
+lab_seed0.pt: params 1713, epochs 87, val RMSE 1.55% SOC, 37s
+lab_seed1.pt: params 1713, epochs 57, val RMSE 1.11% SOC, 24s
+lab_seed2.pt: params 1713, epochs 64, val RMSE 1.31% SOC, 27s
+lab_seed3.pt: params 1713, epochs 82, val RMSE 1.56% SOC, 34s
+lab_seed4.pt: params 1713, epochs 40, val RMSE 1.39% SOC, 17s
+t25_seed0.pt: params 1713, epochs 100, val RMSE 1.23% SOC, 14s
+t25_seed1.pt: params 1713, epochs 83, val RMSE 0.73% SOC, 11s
+t25_seed2.pt: params 1713, epochs 100, val RMSE 0.93% SOC, 13s
+t25_seed3.pt: params 1713, epochs 52, val RMSE 1.47% SOC, 7s
+t25_seed4.pt: params 1713, epochs 79, val RMSE 0.80% SOC, 11s
