@@ -1,0 +1,7 @@
+src/model.py and the network weights' architecture come from
+https://github.com/ahmedsalahacc/efficient-feature-attention-SoC-estimation
+(Apache License 2.0). Changes: only the deterministic output path is kept, and the
+constructor defaults are set to the configuration used in that repository's notebook.
+
+Data: Kollmeyer et al., Mendeley Data doi:10.17632/cp3473x7xv.3 (CC BY 4.0), 1 Hz
+processing by MayankGangwal-code/ev-battery-soc-estimation (MIT). See data/README.md.
