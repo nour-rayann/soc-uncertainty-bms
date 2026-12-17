@@ -114,7 +114,8 @@ def svsf(I, V, p, xs, ys, soc0, p0, q_soc, q_v, r_v, gamma, psi, variable):
     """Full-state SVSF on [SOC, V1, V2] with one voltage measurement: the correction is
     mapped to the states through the pseudo-inverse of H, x += pinv(H) (|e| + gamma |e_post|) sat(e / psi).
     variable=True: EK-SVSF; the Kalman gain is used whenever the boundary layer at which the
-    SVSF correction equals the Kalman correction is inside psi."""
+    SVSF correction equals the Kalman correction is inside psi.
+    Also returns the share of steps that used the SVSF gain (1 for variable=False)."""
     R0, R1, t1, R2, t2 = p
     a1, a2 = np.exp(-1.0 / t1), np.exp(-1.0 / t2)
     x = np.array([soc0, 0.0, 0.0])
@@ -122,7 +123,7 @@ def svsf(I, V, p, xs, ys, soc0, p0, q_soc, q_v, r_v, gamma, psi, variable):
     A = np.diag(np.array([1.0, a1, a2]))
     Q = np.diag(np.array([q_soc, q_v, q_v]))
     e_post = 0.0
-    n = len(I)
+    n, n_svsf = len(I), 0
     m, s = np.empty(n), np.empty(n)
     for k in range(n):
         x[0] += I[k] / (3600.0 * C_REF_AH)
@@ -145,6 +146,7 @@ def svsf(I, V, p, xs, ys, soc0, p0, q_soc, q_v, r_v, gamma, psi, variable):
             if use_kf:
                 K = P @ H / S
             else:
+                n_svsf += 1
                 sat = max(-1.0, min(1.0, e / psi))
                 K = pinvH * (mag * sat / e)
         x = x + K * e
@@ -153,4 +155,4 @@ def svsf(I, V, p, xs, ys, soc0, p0, q_soc, q_v, r_v, gamma, psi, variable):
         P = IKH @ P @ IKH.T + np.outer(K, K) * r_v
         e_post = V[k] - (_interp(x[0], xs, ys) + R0 * I[k] + x[1] + x[2])
         m[k], s[k] = x[0], np.sqrt(max(P[0, 0], 0.0))
-    return m, s
+    return m, s, n_svsf / n

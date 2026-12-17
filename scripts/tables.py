@@ -30,15 +30,31 @@ def table(setting, methods, title):
 
 
 nn = {"split": "Split conformal", "ens_gauss": "Ensemble ±1.645σ", "normalized": "Normalized conformal", "per_temp": "Per-temperature"}
-ek = {"ekf_self": "EKF's own ±1.645σ", "ekf_normalized": "Conformal on EKF σ", "ekf_per_temp": "Per-temperature"}
 table("lab", nn, "Neural network (5-model ensemble), clean sensors")
 table("lab_sensor", nn, "Neural network, biased current sensor")
-table("ekf", ek, "EKF, clean sensors, known start")
-table("ekf_sensor", ek, "EKF, biased current sensor, start at 90 % instead of 100 %")
-for f, label in [("ekf2", "Tuned 2-RC EKF"), ("svsf", "SVSF"), ("eksvsf", "EK-SVSF")]:
+table("lab_flipped", nn, "Neural network, opposite sensor fault (gain -1 %, offset -50 mA)")
+conds = [("", "clean sensors, known start"), ("_sensor", "biased current sensor, start at 90 %"),
+         ("_flipped", "opposite sensor fault, start at 90 %"), ("_sensoronly", "biased current sensor, known start")]
+for f, label in [("ekf", "Basic EKF"), ("ekf2", "Tuned 2-RC EKF"), ("svsf", "SVSF"), ("eksvsf", "EK-SVSF, tuned for RMSE"),
+                 ("eksvsfsw", "EK-SVSF, required to switch")]:
     m = {f + "_self": "Own ±1.645σ", f + "_normalized": "Conformal on σ", f + "_per_temp": "Per-temperature"}
-    table(f, m, f"{label}, clean sensors, known start")
-    table(f + "_sensor", m, f"{label}, biased current sensor, start at 90 %")
+    for c, cond in conds:
+        table(f + c, m, f"{label}, {cond}")
+
+# how often the EK-SVSF used the SVSF gain, over all seconds of the test drives
+out.append("\n**Share of seconds in which the EK-SVSF used the SVSF gain (%)**\n")
+out.append("| | " + " | ".join(lab[t].replace(" (unseen)", "") for t in order) + " |")
+out.append("|" + "---|" * (len(order) + 1))
+for f, label in [("eksvsf", "tuned for RMSE"), ("eksvsfsw", "required to switch")]:
+    for c, cond in conds:
+        g = pd.read_csv(ROOT / "results" / f"svsf_gain_share{c}.csv").query("filter == @f")
+        v = (g.n * g.svsf_share).groupby(g.temp).sum() / g.groupby("temp").n.sum()
+        out.append(f"| {label}, {cond} | " + " | ".join(f"{100*v[t]:.1f}" for t in order) + " |")
+
+r = pd.read_csv(ROOT / "results" / "restart_test.csv")
+out.append("\n**Estimator restarted in the middle of a drive, first 500 s (neural network, normalized conformal)**\n")
+out.append("| Temperature | Case | RMSE (% SOC) | Coverage |\n|---|---|---|---|")
+out += [f"| {lab[x.temp]} | {x.case} | {x.rmse_pct:.2f} | {100*x.coverage:.0f} % |" for x in r.itertuples()]
 
 # pooled numbers
 p = pd.read_csv(ROOT / "results" / "preds_lab.csv.gz")

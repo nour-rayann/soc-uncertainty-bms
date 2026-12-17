@@ -72,7 +72,7 @@ for d, temp in enumerate(["n20degC", "n10degC", "0degC", "10degC", "25degC", "40
             lo, hi = np.array(sc["lo"]), np.array(sc["hi"])
             preds.append(net(torch.tensor((X - lo) / (hi - lo), dtype=torch.float32)).numpy())
     P = np.array(preds)
-    rows.append(pd.DataFrame({"drive": d, "V": df["V"], "I": df["I"], "T": df["T"], "mean": P.mean(0), "std": P.std(0)}))
+    rows.append(pd.DataFrame({"drive": d, "V": df["V"], "I": df["I"], "T": df["T"], "mean": P.mean(0), "std": P.std(0, ddof=1)}))
 ref = pd.concat(rows)
 ref.to_csv(FW / "reference_us06.csv", index=False, float_format="%.9g")
 print("wrote", FW / "soc_weights.h", "and", len(ref), "reference rows")

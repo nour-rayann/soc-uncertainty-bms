@@ -1,3 +1,7 @@
 __pycache__/
 *.pyc
 firmware/host_test
+# written by the scripts in a few minutes; too large to keep
+results/preds_*_flipped.csv.gz
+results/preds_*_sensoronly.csv.gz
+results/preds_eksvsfsw*.csv.gz

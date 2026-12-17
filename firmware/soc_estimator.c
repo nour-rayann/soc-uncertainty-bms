@@ -8,6 +8,7 @@
  *
  * No dynamic memory, no libraries beyond <math.h>. State: two 500-sample ring buffers for
  * the moving averages of voltage and current. Call soc_step() once per second.
+ * Do not build with -ffast-math: it removes the isfinite() check on the sensor readings.
  */
 #include "soc_estimator.h"
 
@@ -17,6 +18,8 @@
 
 static float v_buf[SOC_WINDOW], i_buf[SOC_WINDOW], v_sum, i_sum;
 static int buf_n, buf_pos;
+static float last[3]; /* last valid voltage, current, temperature */
+static int have[3];
 
 /* y = W x + b, W is rows x cols, row-major (PyTorch layout) */
 static void linear(const float *W, const float *b, const float *x, float *y, int rows, int cols) {
@@ -71,6 +74,7 @@ MEMBER(4)
 void soc_reset(void) {
     v_sum = i_sum = 0.0f;
     buf_n = buf_pos = 0;
+    have[0] = have[1] = have[2] = 0;
 }
 
 soc_band_t soc_estimate(const float in[SOC_IN]) {
@@ -79,7 +83,7 @@ soc_band_t soc_estimate(const float in[SOC_IN]) {
     for (int k = 0; k < SOC_K; k++) mean += p[k];
     mean /= SOC_K;
     for (int k = 0; k < SOC_K; k++) var += (p[k] - mean) * (p[k] - mean);
-    float spread = sqrtf(var / SOC_K);
+    float spread = sqrtf(var / (SOC_K - 1)); /* sample standard deviation */
     float half = SOC_Q * (spread + SOC_EPS);
     soc_band_t r = {mean, mean - half, mean + half, spread};
     if (r.lo < 0.0f) r.lo = 0.0f;
@@ -87,7 +91,19 @@ soc_band_t soc_estimate(const float in[SOC_IN]) {
     return r;
 }
 
+/* Replace a NaN or infinite reading with the last valid one. A single NaN would otherwise
+ * stay in the running sums until soc_reset(). Returns 0 if there is no valid reading yet. */
+static int hold_last(int ch, float *x) {
+    if (isfinite(*x)) { last[ch] = *x; have[ch] = 1; }
+    else *x = last[ch];
+    return have[ch];
+}
+
 soc_band_t soc_step(float voltage, float current, float temperature) {
+    int ok = hold_last(0, &voltage);
+    ok &= hold_last(1, &current);
+    ok &= hold_last(2, &temperature);
+    if (!ok) { soc_band_t unknown = {0.5f, 0.0f, 1.0f, 1.0f}; return unknown; }
     /* causal 500-sample (500 s) moving averages, as in the official preparation */
     if (buf_n == SOC_WINDOW) { v_sum -= v_buf[buf_pos]; i_sum -= i_buf[buf_pos]; } else buf_n++;
     v_buf[buf_pos] = voltage; i_buf[buf_pos] = current;
