@@ -41,14 +41,15 @@ def coverage_panel(ax, setting, methods, title, shade=True):
 
 fig, ax = plt.subplots(figsize=(8, 4.6))
 coverage_panel(ax, "lab", {"split": "Split conformal (one band width)", "ens_gauss": "Ensemble ±1.645σ (no calibration)",
-                           "normalized": "Ensemble-normalized conformal", "per_temp": "One calibration drive per temperature"},
+                           "normalized": "Ensemble-normalized conformal", "per_temp": "Calibrated at each temperature"},
                "Neural SOC estimator: does the 90 % band hold?  (trained at −10 to 25 °C)")
 ax.legend(frameon=False, fontsize=8, loc="upper center", ncol=2, bbox_to_anchor=(0.5, -0.2))
 fig.tight_layout()
 fig.savefig(ROOT / "figures" / "coverage_nn.png", dpi=160)
 
-fig, axs = plt.subplots(1, 2, figsize=(10, 4.4), sharey=True)
-for ax, cond, t in [(axs[0], "", "Clean sensors, known start"), (axs[1], "_sensor", "Biased current sensor, start at 90 %")]:
+fig, axs = plt.subplots(1, 3, figsize=(13, 4.4), sharey=True)
+for ax, cond, t in [(axs[0], "", "Clean sensors, known start"), (axs[1], "_sensor", "Biased current sensor, start at 90 %"),
+                    (axs[2], "_flipped", "Opposite sensor fault, start at 90 %")]:
     # each filter is characterised at every temperature, so nothing is "unseen" here
     ax.axhline(90, color="#777777", lw=1, ls="--", zorder=1, label="90 % target")
     for i, (f, name) in enumerate([("ekf", "Basic 1-RC EKF"), ("ekf2", "Tuned 2-RC EKF"), ("svsf", "SVSF"), ("eksvsf", "EK-SVSF")]):
@@ -70,7 +71,7 @@ fig.savefig(ROOT / "figures" / "coverage_filters.png", dpi=160)
 p = pd.read_csv(ROOT / "results" / "preds_lab.csv.gz")
 d = p[(p.temp == "n20degC") & (p.cycle == "US06")].copy()
 P = d[[c for c in d.columns if c.startswith("p")]].to_numpy()
-mean, spread = P.mean(1), P.std(1)
+mean, spread = P.mean(1), P.std(1, ddof=1)
 import json  # noqa: E402
 meta = {m["setting"]: m for m in json.load(open(ROOT / "results" / "conformal_meta.json"))}["lab"]
 qs, qn, eps = meta["q"]["split"], meta["q"]["normalized"], meta["eps"]

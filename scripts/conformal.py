@@ -7,10 +7,11 @@ were never used for training or early stopping. Methods
   ens_gauss  : ensemble mean +/- 1.645 * ensemble spread (no calibration)
   normalized : ensemble mean +/- q * (spread + eps); score |error| / (spread + eps),
                eps = median spread on the calibration cycles
-  per_temp   : like split, but q from a calibration drive at the SAME temperature as the
-               test cycle (needs one extra drive cycle at every temperature, including the
+  per_temp   : like split, but q from the calibration drives (Mixed7-8; Mixed3 at 40 degC) at the SAME temperature as the
+               test cycle (needs extra drive cycles at every temperature, including the
                unseen ones; an upper reference, not a deployable method without that data)
-For each model-based filter (ekf = basic 1-RC EKF, ekf2 = tuned 2-RC EKF, svsf, eksvsf):
+For each model-based filter (ekf = basic 1-RC EKF, ekf2 = tuned 2-RC EKF, svsf,
+eksvsf, eksvsfsw = EK-SVSF tuned so that it really switches):
 <filter>_self (+/- 1.645 sigma from its own covariance), <filter>_normalized (score
 |error| / sigma, calibrated like normalized) and <filter>_per_temp.
 
@@ -32,7 +33,7 @@ from socdata import TEMPS, TEST_CYCLES  # noqa: E402
 
 ALPHA, Z90 = 0.1, 1.6449
 SEEN = ["n10degC", "0degC", "10degC", "25degC"]
-FILTERS = ["ekf", "ekf2", "svsf", "eksvsf"]
+FILTERS = ["ekf", "ekf2", "svsf", "eksvsf", "eksvsfsw"]
 TRAIN_TEMPS = {"lab": SEEN, "t25": ["25degC"], **{f: SEEN for f in FILTERS}}
 
 
@@ -67,12 +68,15 @@ def summarize(df, half, name):
 
 def analyse(setting):
     base = setting.split("_")[0]
-    df = pd.read_csv(ROOT / "results" / f"preds_{setting}.csv.gz")
+    path = ROOT / "results" / f"preds_{setting}.csv.gz"
+    if not path.exists():
+        sys.exit(f"{path.name} is missing: run predict.py, ekf_baseline.py and filters_baseline.py for every condition first (see README, Reproduce)")
+    df = pd.read_csv(path)
     if base in FILTERS:
         df["mean"], df["spread"] = df["pred"], df["sigma"].clip(lower=1e-9)
     else:
         P = df[[c for c in df.columns if c.startswith("p")]].to_numpy()
-        df["mean"], df["spread"] = P.mean(1), P.std(1)
+        df["mean"], df["spread"] = P.mean(1), P.std(1, ddof=1)
     df = df.reset_index(drop=True)
     df["absres"] = (df["mean"] - df["soc"]).abs()
     is_test = df["cycle"].isin(TEST_CYCLES)
@@ -110,7 +114,7 @@ def analyse(setting):
 
 if __name__ == "__main__":
     allres, metas = [], []
-    for s in sys.argv[1:] or ["lab", "t25", "lab_sensor"] + [f + c for f in FILTERS for c in ("", "_sensor")]:
+    for s in sys.argv[1:] or ["lab", "t25", "lab_sensor", "lab_flipped"] + [f + c for f in FILTERS for c in ("", "_sensor", "_flipped", "_sensoronly")]:
         r, m = analyse(s)
         allres.append(r)
         metas.append(m)

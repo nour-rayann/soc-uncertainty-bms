@@ -14,7 +14,7 @@ The files here are the 1 Hz processed version made by
 - `hppc/<temp>.csv`, `capacity.csv`: pulse-test and capacity results (not used here)
 
 Excluded upstream (`valid == False`): 10degC/LA92 and n10degC/Mixed4 (logger gaps longer than 60 s),
-25degC/HWFET and 40degC/Mixed4-8 (aborted tests). V, I and T are 1-second averages of the 10 Hz cycler data.
+25degC/HWFET and 40degC/Mixed4-8 (aborted tests). There is no Mixed3 at 0degC and 10degC. V, I and T are 1-second averages of the 10 Hz cycler data.
 
 ## Check against the official prepared files
 

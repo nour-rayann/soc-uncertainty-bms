@@ -9,8 +9,9 @@ Cycle-level split at every training temperature (no sample from one drive cycle 
 Training recipe follows the original notebook: MSE loss, AdamW lr 1e-3, batch 2048,
 exponential LR decay 0.98, early stopping with patience 10, at most 100 epochs.
 
-Already-trained models are skipped, so an interrupted run resumes where it stopped.
-Usage: python scripts/train.py lab t25
+Already-trained models are skipped, so an interrupted run resumes where it stopped. The repo
+ships with trained models, so use --force to really train them again.
+Usage: python scripts/train.py lab t25 [--force]
 """
 import json
 import sys
@@ -34,8 +35,8 @@ torch.set_num_threads(2)
 
 def run(setting: str, seed: int):
     path = OUT / f"{setting}_seed{seed}.pt"
-    if path.exists():
-        print("skip (done)", path.name)
+    if path.exists() and "--force" not in sys.argv:
+        print("skip (already trained; --force to retrain)", path.name)
         return
     temps = SETTINGS[setting]
     tr, va = frame(cycles(temps, TRAIN)), frame(cycles(temps, VAL))
@@ -78,6 +79,6 @@ def run(setting: str, seed: int):
 
 
 if __name__ == "__main__":
-    for s in sys.argv[1:] or list(SETTINGS):
+    for s in [a for a in sys.argv[1:] if not a.startswith("--")] or list(SETTINGS):
         for seed in SEEDS:
             run(s, seed)

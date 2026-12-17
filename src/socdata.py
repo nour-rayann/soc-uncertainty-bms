@@ -41,13 +41,28 @@ def index() -> pd.DataFrame:
 # Realistic BMS current sensor for the "sensor" test condition: 1 % gain error, +50 mA
 # offset and 20 mA white noise (fixed seed). Calibration and training stay clean.
 SENSOR = {"gain": 1.01, "offset_a": 0.05, "noise_a": 0.02}
+# The opposite fault. The filters are tuned on SENSOR, so this one is new to them.
+FLIPPED = {"gain": 0.99, "offset_a": -0.05, "noise_a": 0.02}
+# Test conditions: (sensor fault, starting SOC, starting SOC variance). The networks only
+# see the sensor fault; the last two apply to the filters.
+CONDITIONS = {
+    "": (None, 1.0, 1e-4),             # clean sensor, known start
+    "sensor": (SENSOR, 0.9, 0.01),     # faulty sensor, wrong start, and told to be unsure of it
+    "flipped": (FLIPPED, 0.9, 0.01),   # opposite fault, same wrong start
+    "sensoronly": (SENSOR, 1.0, 1e-4), # faulty sensor only: separates the fault from the start
+}
 
 
-def load(temp: str, cycle: str, sensor: bool = False) -> pd.DataFrame:
+def condition(argv) -> str:
+    """Read the test condition from the command line: --sensor, --flipped or --sensoronly."""
+    return next((c for c in CONDITIONS if c and f"--{c}" in argv), "")
+
+
+def load(temp: str, cycle: str, sensor: dict | None = None) -> pd.DataFrame:
     df = pd.read_csv(DATA / "cycles" / temp / f"{cycle}.csv")
     if sensor:
         rng = np.random.default_rng(zlib.crc32(f"{temp}/{cycle}".encode()))
-        df["I"] = SENSOR["gain"] * df["I"] + SENSOR["offset_a"] + rng.normal(0, SENSOR["noise_a"], len(df))
+        df["I"] = sensor["gain"] * df["I"] + sensor["offset_a"] + rng.normal(0, sensor["noise_a"], len(df))
     df["SOC"] = 1.0 + df["Ah"] / C_LABEL       # label (official definition)
     df["SOC_data"] = 1.0 + df["Ah"] / C_DATA   # same charge on the OCV curves' scale (filters)
     # causal moving averages: only past samples, as a BMS would have

@@ -14,7 +14,7 @@ from scipy.optimize import least_squares
 
 from socdata import DATA
 
-C_REF_AH = 2.78  # same capacity that defines the SOC label (C/20 discharge at 25 degC)
+C_REF_AH = 2.78  # capacity behind the OCV curves' SOC axis (C/20 discharge at 25 degC); the label uses 3.0 Ah, see socdata.to_label
 
 
 class OCV:
